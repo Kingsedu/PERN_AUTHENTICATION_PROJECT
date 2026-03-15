@@ -9,14 +9,14 @@ export type RequestExtend = Request & {
 }
 export const protectedMiddleware = async (req:RequestExtend, res:Response, next:NextFunction) => {
     try{
-        const token = req.cookies.token
+        const token = req.cookies?.token
         if(!token){
             res.status(401).json({message: 'Not authorized, no token'})
             return
         }
         const decoded = jwt.verify(token,ENV_VARIABLES.jwtSecret as string) as JwtPayload
 
-        const user = await pool.query("SELECT id, username, email, FROM users WHERE id = $1", [decoded.user.id])
+        const user = await pool.query("SELECT id, name, email FROM users WHERE id = $1", [decoded.user.id])
         if(user.rows.length === 0){
             res.status(401).json({message: 'User not found'})
             return
@@ -26,6 +26,6 @@ export const protectedMiddleware = async (req:RequestExtend, res:Response, next:
 
     }catch(e){
         console.error(e)
-        res.status(401).json({message: "Not authorized, token failed"})
+        res.status(500).json({message: "Not authorized, token failed"})
     }
 }

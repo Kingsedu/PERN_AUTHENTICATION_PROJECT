@@ -69,8 +69,16 @@ export const getUserProfile = async(req:RequestExtend, res:Response) => {
         res.status(400).json({message: "Invalid User"})
         return
     }
-    res.send('user is in request')
-
+    const userData = await pool.query('SELECT id, name, email FROM users WHERE id = $1', [user.id])
+    if(!userData){
+        res.status(400).json({message: "User not available"})
+        return
+    }
+    
+    res.status(200).json({
+        user:userData.rows[0]
+    })
+    return
 }
 
 
